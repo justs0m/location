@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>little notes for you</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; font-family: "Segoe UI", system-ui, sans-serif; }
+  .scene { position: relative; width: 100%; height: 100%; min-height: 480px; background: #d9e2e8; overflow: hidden; }
+  .views, .view { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .view { border: 0; display: block; opacity: 0; transition: opacity .25s ease; }
+  .view:not(.active) { pointer-events: none; }
+  .view.active { opacity: 1; z-index: 1; pointer-events: auto; }
+  .card {
+    position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(680px, calc(100vw - 36px)); max-height: min(72vh, 680px); overflow-y: auto;
+    padding: 34px clamp(22px, 5vw, 48px) 38px; border: 1px solid #fff9e8;
+    border-radius: 28px; background: rgba(255, 250, 239, .87);
+    box-shadow: 0 18px 60px #382a3460, inset 0 0 0 5px #fff7;
+    color: #493b4b; text-align: center; backdrop-filter: blur(8px);
+    scrollbar-color: #d6a9bd transparent; scrollbar-width: thin;
+  }
+  .card::before { content: "✿  ✧  ♡  ✧  ✿"; display: block; margin-bottom: 14px; color: #c27c9b; font-size: 20px; letter-spacing: .18em; }
+  .note-copy { margin: 0; color: #463b49; font-family: Georgia, "Times New Roman", serif; font-size: clamp(17px, 2.3vw, 21px); line-height: 1.65; white-space: pre-wrap; text-align: left; }
+  .controls { position: absolute; z-index: 4; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 13px; padding: 10px 13px; border: 1px solid #fff9e8; border-radius: 18px; background: #fffaf0ed; box-shadow: 0 6px 24px #382a3433; backdrop-filter: blur(8px); }
+  button { width: 44px; height: 42px; border: 0; border-radius: 13px; background: #b97898; color: white; font-size: 23px; cursor: pointer; }
+  button:hover { background: #9d607d; }
+  button:focus-visible { outline: 3px solid #e7b9cd; outline-offset: 2px; }
+  @media (max-height: 600px) { .card { max-height: calc(100vh - 118px); } }
+</style>
+</head>
+<body>
+<main class="scene">
+  <div class="views" id="views" aria-label="Interactive Street View locations"></div>
+  <article class="card" aria-live="polite">
+    <p class="note-copy" id="noteCopy"></p>
+  </article>
+  <nav class="controls" aria-label="Location controls">
+    <button id="previous" type="button" aria-label="Previous place">‹</button>
+    <button id="next" type="button" aria-label="Next place">›</button>
+  </nav>
+</main>
+<script>
+  const locations = [
+    {
+      name: "Oia · New Airport Road, Visthar", lat: 13.07402027, lng: 77.65259791, heading: 244.03,
+      note: "only in all of my wildest dreams that i would believe that i get to be the one that gets to crush on someone sooo harddd for the very first time and then when i finally confess it shee reveals that she has been crushing on me too , i still cant believe sometimes and i have to pinch myself that i get to be the one dating you, you genuinely make the world feel like a place worth beleving in, the humour in your laugh the light in your eyes and the smile on your lips they are one of the most beautiful things i have ever seen and i hope to see them every single day"
+    },
+    {
+      name: "Helen’s Place · Marathahalli", lat: 12.95084197, lng: 77.69985526, heading: 75.94,
+      note: "how ever love enters newly in to my life i would have never expected that it would be like this i never thought ill be the guyy texting with two y's i never thought ill be the guy buying flowers every single time i meet you but you bring that out of me i want you to know that you deserve only the best, you inspire kindness in everyone through simply existing."
+    },
+    {
+      name: "Evara · Bengaluru", lat: 12.9057858, lng: 77.6011712, heading: 62.54,
+      note: "u really uplift the mood of every single place that you go to , even today when i saw you in the coffee break i swear there never has been a day like this where it felt so lively and everyones talking and making fun of each other and there where literally multiple conversations going on at the same time, you are the life of the party it really just reminded me of how i wanted to sit in your table ever since the internship times when we started hanging out, it reminded of all the times that i would just be sulking because you were not there in gokarna."
+    },
+    {
+      name: "Legacy Brewing Company · Rajarajeshwari Nagar", lat: 12.98477602, lng: 77.58977964, heading: 215.94,
+      note: "you look so cute all the freakinggg time, all i can do is just look at you even today from a mile acroos all i wanted to see was you playing dumb charades cause the way you look when you are having fun is something i can genuinely get lost staring in, your laugh your smile your competivteness, its captivating"
+    },
+    {
+      name: "Panduranga Coffee 1938 · Chikkamagaluru", lat: 13.3170482, lng: 75.77436701, heading: 35.68,
+      note: "since the day i met you all i can think about is how literally how in the world that when god was making a human he was able to put all this together and think its fair to the rest of us, you genuinely are one of the strongest people i have met, and seeing that with your humour and you sweetness it genuinely feels unfair to the rest of us."
+    },
+    {
+      name: "Chinnapannahalli Park · Bengaluru", lat: 12.96657373, lng: 77.70924181, heading: 89.74,
+      note: "the memories we had here coming home every single day ordering theobroma or those red rock chips or some buldak every single day and having the habit of hugging each other while leaving the house where i am one step below you , it feels like just yesterday we were there carefree and fully present but now we barely get to spend time with each other , i want to make that effort of trying to be able to feel like we could spend forever right here because thats what it felt like then, that this moment could last forever and no one could stop us, i miss that , i miss feeling like now is forever with you."
+    },
+    {
+      name: "Yuki · JP Nagar", lat: 12.9061915, lng: 77.58979844, heading: 54.92,
+      note: "I love you girl, you are the most amazing human being i have ever met and you suprsie me every single day by simply being yourself"
+    }
+  ];
+  const frames = locations.map((item) => {
+    const frame = document.createElement("iframe");
+    frame.className = "view";
+    frame.title = `Interactive Street View: ${item.name}`;
+    frame.loading = "eager";
+    frame.referrerPolicy = "no-referrer-when-downgrade";
+    frame.allowFullscreen = true;
+    frame.src = `https://www.google.com/maps?layer=c&cbll=${item.lat},${item.lng}&cbp=12,${item.heading},0,0,80&output=svembed`;
+    document.getElementById("views").appendChild(frame);
+    return frame;
+  });
+  let index = 0;
+  function showLocation() {
+    const item = locations[index];
+    frames.forEach((frame, i) => frame.classList.toggle("active", i === index));
+    document.getElementById("noteCopy").textContent = item.note;
+  }
+  function step(amount) { index = (index + amount + locations.length) % locations.length; showLocation(); }
+  document.getElementById("previous").addEventListener("click", () => step(-1));
+  document.getElementById("next").addEventListener("click", () => step(1));
+  showLocation();
+</script>
+</body>
+</html>
+
