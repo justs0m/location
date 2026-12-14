@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf4f1">
+  <title>Across &amp; Always · a little riddle crossword</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #493846;
+      --muted: #846c7d;
+      --rose: #b86f8d;
+      --rose-dark: #91536f;
+      --paper: #fffdfa;
+      --pink: #f8e9ee;
+      --line: #e6cbd5;
+      --plum: #57394b;
+      --mint: #e5f2e9;
+      --gold: #fff2ce;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: radial-gradient(ellipse at 10% 0%, #f7e4ec 0, transparent 36rem), #fbf4f1; font-family: "Segoe UI", system-ui, sans-serif; }
+    .page { width: min(1400px, 100%); margin: 0 auto; padding: 22px clamp(14px, 3vw, 36px) 38px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .back-link { color: var(--rose-dark); font-size: 14px; font-weight: 650; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .top-mark { color: #a87b91; font-size: 14px; letter-spacing: .06em; }
+    header { padding: 20px 0 26px; text-align: center; }
+    .eyebrow { margin: 0 0 8px; color: var(--rose); font-size: 12px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { margin: 0; color: var(--plum); font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 6vw, 62px); font-weight: 700; letter-spacing: -.04em; }
+    .subtitle { max-width: 660px; margin: 10px auto 0; color: var(--muted); font-family: Georgia, "Times New Roman", serif; font-size: clamp(16px, 2.3vw, 20px); line-height: 1.5; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 370px); gap: 22px; align-items: start; }
+    .panel { border: 1px solid #f0dfe5; border-radius: 25px; background: #fffdfaf2; box-shadow: 0 14px 36px #68435712; }
+    .board-panel { padding: clamp(12px, 2.4vw, 26px); }
+    .board-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto 16px; max-width: 800px; color: var(--muted); font-size: 13px; }
+    .board-intro span:first-child { line-height: 1.5; }
+    .board { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); width: min(100%, 800px); margin: 0 auto; border: 1px solid var(--line); background: var(--plum); box-shadow: 0 8px 22px #56384a18; }
+    .square { position: relative; aspect-ratio: 1; min-width: 0; border: 1px solid var(--line); background: #fff; }
+    .square.block { border-color: var(--plum); background: var(--plum); }
+    .square.selected { background: #f5dbe5; }
+    .square.active { background: #fbe9aa; box-shadow: inset 0 0 0 2px #dcae54; z-index: 1; }
+    .square.checked-right { background: var(--mint); }
+    .square.checked-wrong { background: #fde0df; }
+    .cell-number { position: absolute; top: 1px; left: 3px; z-index: 2; color: #966d80; font-size: clamp(7px, 1.1vw, 11px); line-height: 1; pointer-events: none; }
+    .letter-input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 9px 1px 1px; border: 0; outline: 0; background: transparent; color: #452f3e; font: 700 clamp(11px, 2.7vw, 24px)/1 "Segoe UI", system-ui, sans-serif; text-align: center; text-transform: uppercase; caret-color: var(--rose-dark); }
+    .letter-input:focus-visible { outline: 2px solid #c786a0; outline-offset: -2px; border-radius: 2px; }
+    .board-foot { display: flex; justify-content: space-between; gap: 12px; width: min(100%, 800px); margin: 13px auto 0; color: var(--muted); font-size: 12px; }
+    .clue-panel { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; padding: 20px; scrollbar-color: #d8b7c5 transparent; scrollbar-width: thin; }
+    .clue-panel h2 { margin: 0; color: var(--plum); font-family: Georgia, "Times New Roman", serif; font-size: 22px; }
+    .clue-lede { margin: 6px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .clue-group + .clue-group { margin-top: 18px; }
+    .group-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--rose-dark); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .group-title::after { height: 1px; flex: 1; background: #efdde4; content: ""; }
+    .clue-item { margin: 0 0 8px; padding: 9px 10px; border: 1px solid transparent; border-radius: 15px; transition: background .15s ease, border-color .15s ease; }
+    .clue-item.is-selected { border-color: #ebc6d4; background: #fff6f8; }
+    .clue-choice { display: grid; grid-template-columns: 27px 1fr auto auto; width: 100%; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+    .clue-number { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 9px; background: var(--pink); color: var(--rose-dark); font-size: 12px; font-weight: 800; }
+    .clue-text { padding: 2px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.42; }
+    .clue-length { align-self: start; padding: 4px 6px; border-radius: 8px; background: #f6f0eb; color: #927f89; font-size: 10px; white-space: nowrap; }
+    .solved-tick { color: #589169; font-size: 14px; font-weight: 800; }
+    .hint-row { display: flex; align-items: baseline; gap: 8px; margin: 7px 0 0 35px; }
+    .hint-button { padding: 2px 0; border: 0; background: none; color: var(--rose-dark); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .hint-copy { color: #826c7b; font-size: 11px; line-height: 1.4; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f0e2e7; }
+    .action-button { min-height: 39px; padding: 8px 10px; border: 1px solid #e6ccd6; border-radius: 13px; background: #fff; color: #74576a; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .action-button.primary { border-color: var(--rose); background: var(--rose); color: white; }
+    .action-button:hover { filter: brightness(.97); }
+    .action-button:focus-visible, .hint-button:focus-visible, .clue-choice:focus-visible { outline: 3px solid #e8b9cb; outline-offset: 2px; }
+    .status { min-height: 39px; margin: 13px 0 0; padding: 10px 12px; border-radius: 13px; background: #f8f1f3; color: #765b6d; font-size: 12px; line-height: 1.45; }
+    .status.good { background: var(--mint); color: #426b50; }
+    .status.need-work { background: var(--gold); color: #7b6440; }
+    footer { margin: 24px 0 0; color: #9a8492; font-family: Georgia, "Times New Roman", serif; font-size: 13px; text-align: center; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .clue-panel { position: static; max-height: none; }
+    }
+    @media (max-width: 520px) {
+      .page { padding: 14px 10px 26px; }
+      header { padding: 18px 0 20px; }
+      .board-intro { font-size: 11px; }
+      .letter-input { padding-top: 7px; font-size: clamp(9px, 3.1vw, 15px); }
+      .clue-panel { padding: 16px; }
+      .board-foot { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="topbar" aria-label="Page navigation">
+      <a class="back-link" href="../">← back to the places</a>
+      <span class="top-mark" aria-hidden="true">✿  ♡  ✿</span>
+    </nav>
+    <header>
+      <p class="eyebrow">a little puzzle, just for you</p>
+      <h1>Across &amp; Always</h1>
+      <p class="subtitle">Eight clues, tucked inside familiar names, favourite places, and little pieces of our story.</p>
+    </header>
+    <main class="layout">
+      <section class="panel board-panel" aria-label="Interactive crossword">
+        <div class="board-intro"><span>Choose a square and type. At a crossing, click again to switch direction.</span><span>✧</span></div>
+        <div class="board" id="board" role="group" aria-label="Crossword grid"></div>
+        <div class="board-foot"><span>One letter per square · spaces are left out</span><span id="progress">0 of 8 solved</span></div>
+      </section>
+      <aside class="panel clue-panel" aria-label="Crossword clues and tools">
+        <h2>Follow the riddles</h2>
+        <p class="clue-lede">Tap a clue to light its path through the grid. Hints come in two gentle nudges.</p>
+        <section class="clue-group" aria-labelledby="across-heading">
+          <h3 class="group-title" id="across-heading">Across</h3>
+          <div id="across-clues"></div>
+        </section>
+        <section class="clue-group" aria-labelledby="down-heading">
+          <h3 class="group-title" id="down-heading">Down</h3>
+          <div id="down-clues"></div>
+        </section>
+        <div class="action-row">
+          <button class="action-button primary" id="check-button" type="button">Check my grid</button>
+          <button class="action-button" id="hint-current-button" type="button">Nudge this clue</button>
+          <button class="action-button" id="reveal-button" type="button">Reveal this answer</button>
+          <button class="action-button" id="clear-button" type="button">Start over</button>
+        </div>
+        <p class="status" id="status" aria-live="polite">Your letters save in this browser as you go.</p>
+      </aside>
+    </main>
+    <footer>Some answers cross; every little detail belongs.</footer>
+  </div>
+<script>
+  const entries = [
+    { number: 1, direction: "down", row: 0, col: 14, answer: "DARSHANA", clue: "A vision becomes a person: eight letters, ending in the vowel that opens “always”. The rest of this puzzle is written to her.", hints: ["Think of the name this puzzle was originally made for.", "It has eight letters and begins with D."] },
+    { number: 2, direction: "across", row: 1, col: 0, answer: "SANDEEP", clue: "The name attached to her next work chapter. Seven letters, threaded through the compliment running down beside it.", hints: ["This is a person's name from the original clues.", "Seven letters: S _ _ _ _ _ P."] },
+    { number: 3, direction: "down", row: 1, col: 1, answer: "AMAZING", clue: "Seven letters for what happens to an ordinary room when one person makes it brighter. It begins with the same letter as the name beside it.", hints: ["A compliment that fits the person at the heart of the puzzle.", "It begins A and ends ING."] },
+    { number: 4, direction: "across", row: 1, col: 8, answer: "ARRAHMAN", clue: "Two initials open the score; the rest belongs to the composer whose melodies travel between worlds. Eight letters, no punctuation.", hints: ["The initials are A.R.", "Write A.R. Rahman as one run of letters."] },
+    { number: 5, direction: "across", row: 3, col: 4, answer: "NEWJOB", clue: "A six-square forecast in two pieces: the opposite of old, followed by what waits after an interview.", hints: ["It describes a fresh chapter in someone's career.", "Join NEW and JOB without a space."] },
+    { number: 6, direction: "down", row: 3, col: 8, answer: "OIA", clue: "Three letters for a whitewashed dream on Santorini; it is also a destination one storyteller never stops returning to.", hints: ["It's a Greek village on a famous island.", "The place is Oia."] },
+    { number: 7, direction: "across", row: 5, col: 0, answer: "BISTROCLAYTOPIA", clue: "Where the first date began: start with a little eatery, then let a pottery dreamland follow. Join both worlds without a space.", hints: ["The first half is a small restaurant; the second sounds like a clay utopia.", "Join BISTRO + CLAYTOPIA."] },
+    { number: 8, direction: "across", row: 7, col: 3, answer: "HARRISJAYARAJ", clue: "The first concert left a name in the soundtrack. Its second half can be split into a bird and a kingly word; its first half is the composer’s unusual given name.", hints: ["The answer has two name-parts: six letters, then seven.", "Join HARRIS + JAYARAJ."] }
+  ];
+  const rows = 8;
+  const cols = 16;
+  const storageKey = "across-always-crossword-v1";
+  const cellEntries = new Map();
+  const cellLetters = new Map();
+  const numberAt = new Map();
+  const squareAt = new Map();
+  let currentEntry = entries[0];
+  let currentKey = "0,14";
+  let hintCounts = new Map();
+
+  function keyFor(row, col) { return `${row},${col}`; }
+  function coordsFor(entry) {
+    return [...entry.answer].map((_, i) => entry.direction === "across"
+      ? [entry.row, entry.col + i]
+      : [entry.row + i, entry.col]);
+  }
+  for (const entry of entries) {
+    entry.cells = coordsFor(entry).map(([row, col]) => keyFor(row, col));
+    numberAt.set(keyFor(entry.row, entry.col), entry.number);
+    entry.cells.forEach((key, i) => {
+      const letter = entry.answer[i];
+      if (cellLetters.has(key) && cellLetters.get(key) !== letter) throw new Error(`Crossing mismatch at ${key}`);
+      cellLetters.set(key, letter);
+      if (!cellEntries.has(key)) cellEntries.set(key, []);
+      cellEntries.get(key).push(entry);
+    });
+  }
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { saved = {}; }
+  const board = document.getElementById("board");
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const key = keyFor(row, col);
+      const square = document.createElement("div");
+      square.className = "square";
+      if (!cellEntries.has(key)) {
+        square.classList.add("block");
+      } else {
+        if (numberAt.has(key)) {
+          const number = document.createElement("span");
+          number.className = "cell-number";
+          number.textContent = numberAt.get(key);
+          square.appendChild(number);
+        }
+        const input = document.createElement("input");
+        input.className = "letter-input";
+        input.type = "text";
+        input.maxLength = 1;
+        input.autocomplete = "off";
+        input.autocapitalize = "characters";
+        input.spellcheck = false;
+        input.setAttribute("aria-label", `Crossword square, row ${row + 1}, column ${col + 1}`);
+        input.value = /^[A-Z]$/.test(saved[key] || "") ? saved[key] : "";
+        square.appendChild(input);
+        squareAt.set(key, { square, input });
+        input.addEventListener("click", () => chooseAt(key));
+        input.addEventListener("focus", () => { currentKey = key; markSelection(); });
+        input.addEventListener("input", () => {
+          input.value = input.value.toUpperCase().replace(/[^A-Z]/g, "").slice(-1);
+          square.classList.remove("checked-right", "checked-wrong");
+          saveProgress();
+          updateProgress();
+          if (input.value) moveInEntry(1);
+        });
+        input.addEventListener("keydown", (event) => handleKey(event, key));
+        input.addEventListener("paste", (event) => pasteLetters(event, key));
+      }
+      board.appendChild(square);
+    }
+  }
+
+  function makeClueItem(entry) {
+    const item = document.createElement("article");
+    item.className = "clue-item";
+    item.dataset.entry = entry.number;
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.className = "clue-choice";
+    choice.setAttribute("aria-label", `${entry.number} ${entry.direction}, ${entry.answer.length} letters: ${entry.clue}`);
+    const number = document.createElement("span");
+    number.className = "clue-number";
+    number.textContent = entry.number;
+    const clue = document.createElement("span");
+    clue.className = "clue-text";
+    clue.textContent = entry.clue;
+    const meta = document.createElement("span");
+    meta.className = "clue-length";
+    meta.textContent = `${entry.answer.length} letters`;
+    const tick = document.createElement("span");
+    tick.className = "solved-tick";
+    tick.setAttribute("aria-label", "Solved");
+    tick.hidden = true;
+    choice.append(number, clue, meta, tick);
+    choice.addEventListener("click", () => chooseEntry(entry, entry.cells[0]));
+
+    const hintRow = document.createElement("div");
+    hintRow.className = "hint-row";
+    const hintButton = document.createElement("button");
+    hintButton.type = "button";
+    hintButton.className = "hint-button";
+    hintButton.textContent = "Need a nudge?";
+    const hintCopy = document.createElement("span");
+    hintCopy.className = "hint-copy";
+    hintCopy.hidden = true;
+    hintButton.addEventListener("click", () => {
+      const shown = hintCounts.get(entry.number) || 0;
+      if (shown < entry.hints.length) {
+        hintCopy.textContent = entry.hints[shown];
+        hintCopy.hidden = false;
+        hintCounts.set(entry.number, shown + 1);
+        hintButton.textContent = shown + 1 < entry.hints.length ? "Another hint" : "Last hint shown";
+      }
+    });
+    hintRow.append(hintButton, hintCopy);
+    item.append(choice, hintRow);
+    return item;
+  }
+
+  for (const entry of entries) {
+    const host = document.getElementById(entry.direction === "across" ? "across-clues" : "down-clues");
+    host.appendChild(makeClueItem(entry));
+  }
+
+  function chooseEntry(entry, key, focus = true) {
+    currentEntry = entry;
+    currentKey = key;
+    markSelection();
+    if (focus) squareAt.get(key)?.input.focus({ preventScroll: true });
+  }
+  function chooseAt(key) {
+    const choices = cellEntries.get(key) || [];
+    if (!choices.length) return;
+    const selectedContains = choices.includes(currentEntry);
+    const next = selectedContains && currentKey === key && choices.length > 1
+      ? choices.find((entry) => entry !== currentEntry)
+      : choices.find((entry) => entry.direction === currentEntry.direction) || choices[0];
+    chooseEntry(next, key, false);
+  }
+  function markSelection() {
+    document.querySelectorAll(".square.selected, .square.active").forEach((square) => square.classList.remove("selected", "active"));
+    currentEntry.cells.forEach((key) => squareAt.get(key)?.square.classList.add("selected"));
+    squareAt.get(currentKey)?.square.classList.add("active");
+    document.querySelectorAll(".clue-item").forEach((item) => item.classList.toggle("is-selected", Number(item.dataset.entry) === currentEntry.number));
+  }
+  function moveInEntry(amount) {
+    const index = currentEntry.cells.indexOf(currentKey);
+    const nextKey = currentEntry.cells[index + amount];
+    if (nextKey && squareAt.has(nextKey)) {
+      currentKey = nextKey;
+      squareAt.get(nextKey).input.focus({ preventScroll: true });
+    }
+    markSelection();
+  }
+  function handleKey(event, key) {
+    if (event.key === "Backspace") {
+      event.preventDefault();
+      const input = squareAt.get(key).input;
+      if (input.value) {
+        input.value = "";
+        squareAt.get(key).square.classList.remove("checked-right", "checked-wrong");
+        saveProgress(); updateProgress();
+      } else moveInEntry(-1);
+      return;
+    }
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const index = entries.indexOf(currentEntry);
+      const next = entries[(index + 1) % entries.length];
+      chooseEntry(next, next.cells[0]);
+      return;
+    }
+    if (["ArrowRight", "ArrowDown"].includes(event.key)) { event.preventDefault(); moveInEntry(1); }
+    if (["ArrowLeft", "ArrowUp"].includes(event.key)) { event.preventDefault(); moveInEntry(-1); }
+  }
+  function pasteLetters(event, startKey) {
+    const letters = event.clipboardData.getData("text").toUpperCase().replace(/[^A-Z]/g, "");
+    if (!letters) return;
+    event.preventDefault();
+    const start = currentEntry.cells.indexOf(startKey);
+    let lastKey = startKey;
+    for (let i = 0; i < letters.length && start + i < currentEntry.cells.length; i++) {
+      const key = currentEntry.cells[start + i];
+      squareAt.get(key).input.value = letters[i];
+      squareAt.get(key).square.classList.remove("checked-right", "checked-wrong");
+      lastKey = key;
+    }
+    currentKey = lastKey;
+    saveProgress(); updateProgress(); markSelection();
+    squareAt.get(lastKey).input.focus({ preventScroll: true });
+  }
+  function saveProgress() {
+    const values = {};
+    squareAt.forEach(({ input }, key) => { if (input.value) values[key] = input.value; });
+    try { localStorage.setItem(storageKey, JSON.stringify(values)); } catch { /* Keep the puzzle usable when storage is unavailable. */ }
+  }
+  function isSolved(entry) {
+    return entry.cells.every((key, i) => squareAt.get(key).input.value === entry.answer[i]);
+  }
+  function updateProgress() {
+    let solved = 0;
+    for (const entry of entries) {
+      const done = isSolved(entry);
+      if (done) solved++;
+      const item = document.querySelector(`.clue-item[data-entry="${entry.number}"]`);
+      const tick = item?.querySelector(".solved-tick");
+      if (tick) tick.hidden = !done;
+    }
+    document.getElementById("progress").textContent = `${solved} of ${entries.length} solved`;
+    if (solved === entries.length) setStatus("Every crossing found its place. You solved the whole little story ✿", "good");
+    else if (document.getElementById("status").textContent.startsWith("Every crossing found its place")) setStatus("Your letters save in this browser as you go.");
+  }
+  function setStatus(message, kind = "") {
+    const status = document.getElementById("status");
+    status.textContent = message;
+    status.className = `status ${kind}`.trim();
+  }
+  document.getElementById("check-button").addEventListener("click", () => {
+    let right = 0;
+    let filled = 0;
+    for (const [key, { input, square }] of squareAt) {
+      const correct = cellLetters.get(key) === input.value;
+      square.classList.remove("checked-right", "checked-wrong");
+      if (input.value) {
+        filled++;
+        square.classList.add(correct ? "checked-right" : "checked-wrong");
+        if (correct) right++;
+      }
+    }
+    saveProgress(); updateProgress();
+    if (right === cellLetters.size) setStatus("Every square is right. You solved the whole little story ✿", "good");
+    else if (right === filled) setStatus("Every filled square is right. Finish any blanks to complete it!", "good");
+    else setStatus(`${right} of ${filled} filled squares are right. The rose squares need another thought.`, "need-work");
+  });
+  document.getElementById("hint-current-button").addEventListener("click", () => {
+    const item = document.querySelector(`.clue-item[data-entry="${currentEntry.number}"]`);
+    item?.querySelector(".hint-button")?.click();
+    item?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  document.getElementById("reveal-button").addEventListener("click", () => {
+    currentEntry.cells.forEach((key, i) => {
+      const { input, square } = squareAt.get(key);
+      input.value = currentEntry.answer[i];
+      square.classList.remove("checked-wrong");
+      square.classList.add("checked-right");
+    });
+    saveProgress(); updateProgress();
+    setStatus(`${currentEntry.number} ${currentEntry.direction} revealed. The crossings will thank you.`, "good");
+  });
+  document.getElementById("clear-button").addEventListener("click", () => {
+    if (!window.confirm("Clear the letters saved for this crossword in this browser?")) return;
+    squareAt.forEach(({ input, square }) => { input.value = ""; square.classList.remove("checked-right", "checked-wrong"); });
+    hintCounts.clear();
+    document.querySelectorAll(".hint-copy").forEach((item) => { item.hidden = true; item.textContent = ""; });
+    document.querySelectorAll(".hint-button").forEach((item) => { item.textContent = "Need a nudge?"; });
+    saveProgress(); updateProgress();
+    setStatus("A fresh grid. Take your time.");
+    chooseEntry(entries[0], entries[0].cells[0]);
+  });
+  markSelection();
+  updateProgress();
+</script>
+</body>
+</html>
