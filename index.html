@@ -23,6 +23,8 @@
   }
   .card::before { content: "✿  ✧  ♡  ✧  ✿"; display: block; margin-bottom: 14px; color: #c27c9b; font-size: 20px; letter-spacing: .18em; }
   .note-copy { margin: 0; color: #463b49; font-family: Georgia, "Times New Roman", serif; font-size: clamp(17px, 2.3vw, 21px); line-height: 1.65; white-space: pre-wrap; text-align: left; }
+  .crossword-link { position: absolute; z-index: 4; top: 16px; right: 16px; padding: 11px 16px; border: 1px solid #fff9e8; border-radius: 16px; background: #fffaf0ed; color: #76536a; font-size: 14px; font-weight: 650; text-decoration: none; box-shadow: 0 5px 20px #382a3433; backdrop-filter: blur(8px); }
+  .crossword-link:hover { background: #fff; color: #9b5e7a; }
   .controls { position: absolute; z-index: 4; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 13px; padding: 10px 13px; border: 1px solid #fff9e8; border-radius: 18px; background: #fffaf0ed; box-shadow: 0 6px 24px #382a3433; backdrop-filter: blur(8px); }
   button { width: 44px; height: 42px; border: 0; border-radius: 13px; background: #b97898; color: white; font-size: 23px; cursor: pointer; }
   button:hover { background: #9d607d; }
@@ -33,6 +35,7 @@
 <body>
 <main class="scene">
   <div class="views" id="views" aria-label="Interactive Street View locations"></div>
+  <a class="crossword-link" href="./crossword/">a little crossword <span aria-hidden="true">↗</span></a>
   <article class="card" aria-live="polite">
     <p class="note-copy" id="noteCopy"></p>
   </article>
