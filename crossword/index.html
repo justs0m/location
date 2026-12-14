@@ -68,6 +68,9 @@
     .solved-label { margin: 0 0 10px; color: var(--rose); font-size: 12px; font-weight: 800; letter-spacing: .2em; }
     .finale-image { display: block; width: min(100%, 560px); height: min(78vh, 760px); margin: 0 auto; border-radius: 20px; object-fit: contain; box-shadow: 0 8px 28px #492f4430; animation: arms-open .9s .15s cubic-bezier(.2,.8,.2,1) both; transform-origin: center 82%; }
     .anniversary-line { margin: 18px 0 0; color: var(--plum); font-family: Georgia, "Times New Roman", serif; font-size: clamp(24px, 5.5vw, 38px); font-weight: 700; line-height: 1.2; }
+    .play-again { margin-top: 18px; padding: 11px 20px; border: 0; border-radius: 14px; background: var(--rose); color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .play-again:hover { background: var(--rose-dark); }
+    .play-again:focus-visible { outline: 3px solid #e8b9cb; outline-offset: 3px; }
     @keyframes finale-pop { from { opacity: 0; transform: translateY(20px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes arms-open { from { opacity: .7; transform: scale(.76); } to { opacity: 1; transform: scale(1); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
@@ -124,6 +127,7 @@
       <p class="solved-label">SOLVED!</p>
       <img class="finale-image" src="./anniversary-hug.gif" alt="A person in a blue jacket and red hat, with both arms held open for a hug">
       <p class="anniversary-line" id="anniversary-message">happy 11 monthsss aniversary babieeeee</p>
+      <button class="play-again" id="play-again" type="button">Start again</button>
     </div>
   </section>
 <script>
@@ -328,6 +332,13 @@
     if (!window.confirm("Clear the letters saved for this crossword in this browser?")) return;
     squareAt.forEach(({ input }) => { input.value = input.readOnly ? "Z" : ""; });
     saveProgress(); checkCompletion();
+    chooseEntry(entries[0], entries[0].cells[0]);
+  });
+  document.getElementById("play-again").addEventListener("click", () => {
+    try { localStorage.removeItem(storageKey); } catch { /* The grid still resets for this visit. */ }
+    squareAt.forEach(({ input }) => { input.value = input.readOnly ? "Z" : ""; });
+    finaleShown = false;
+    document.getElementById("finale").hidden = true;
     chooseEntry(entries[0], entries[0].cells[0]);
   });
   markSelection();
